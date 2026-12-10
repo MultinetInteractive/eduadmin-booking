@@ -637,7 +637,7 @@ if ( ! EDU()->api_connection ) {
 						title = title.replace('<?php echo esc_js( $original_title ); ?>', '<?php echo esc_js( $new_title ); ?>');
 						document.title = title;
 						eduBookingView.ProgrammeBooking = true;
-						eduBookingView.MaxParticipants = <?php echo esc_js( intval( $programme['ParticipantNumberLeft'] ) ); ?>;
+						eduBookingView.MaxParticipants = <?php echo esc_js( null !== $programme['ParticipantNumberLeft'] ? intval( $programme['ParticipantNumberLeft'] ) : -1 ); ?>;
 						eduBookingView.AddParticipant();
 						eduBookingView.CheckPrice(false);
 					})();
