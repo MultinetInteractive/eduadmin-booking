@@ -76,7 +76,7 @@ if ( ! EDU()->api_connection ) {
 						// Not this visitor's booking, or it does not exist any longer (probably removed)
 						include_once __DIR__ . '/views/booking-deleted.php';
 
-						return;
+						return ob_get_clean();
 					}
 
 					$_customer = EDUAPI()->OData->Customers->GetItem(
