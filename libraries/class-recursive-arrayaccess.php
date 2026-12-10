@@ -133,5 +133,6 @@ class Recursive_ArrayAccess implements ArrayAccess {
 	 */
 	public function offsetUnset( $offset ) : void {
 		unset( $this->container[ $offset ] );
+		$this->dirty = true;
 	}
 }

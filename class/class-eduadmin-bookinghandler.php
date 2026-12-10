@@ -9,6 +9,54 @@ class EduAdmin_BookingHandler {
 		add_action( 'wp_loaded', array( $this, 'check_programme_price' ) );
 	}
 
+	/**
+	 * Remembers a booking made in this session, so only this visitor can see it on the
+	 * thank-you page (once) and on the booking page.
+	 *
+	 * @param int    $booking_id The BookingId or ProgrammeBookingId.
+	 * @param string $type       'booking' or 'programme'.
+	 */
+	public static function remember_own_booking( $booking_id, $type ) {
+		$key = $type . ':' . intval( $booking_id );
+
+		EDU()->session['eduadmin-ownBooking'] = $key;
+		EDU()->session['eduadmin-thankyou']   = $key;
+	}
+
+	/**
+	 * Whether the booking was made in this session.
+	 *
+	 * @param int    $booking_id The BookingId or ProgrammeBookingId.
+	 * @param string $type       'booking' or 'programme'.
+	 *
+	 * @return bool
+	 */
+	public static function is_own_booking( $booking_id, $type ) {
+		return intval( $booking_id ) > 0
+			&& isset( EDU()->session['eduadmin-ownBooking'] )
+			&& EDU()->session['eduadmin-ownBooking'] === $type . ':' . intval( $booking_id );
+	}
+
+	/**
+	 * Returns the booking waiting for the thank-you page, if it matches the given id.
+	 *
+	 * @param int $booking_id The id from the edu-thankyou query parameter.
+	 *
+	 * @return string|null 'booking' or 'programme', or null when it isn't this visitor's pending booking.
+	 */
+	public static function get_pending_thankyou_type( $booking_id ) {
+		if ( intval( $booking_id ) <= 0 || ! isset( EDU()->session['eduadmin-thankyou'] ) ) {
+			return null;
+		}
+
+		$parts = explode( ':', (string) EDU()->session['eduadmin-thankyou'], 2 );
+		if ( 2 !== count( $parts ) || intval( $parts[1] ) !== intval( $booking_id ) ) {
+			return null;
+		}
+
+		return in_array( $parts[0], array( 'booking', 'programme' ), true ) ? $parts[0] : null;
+	}
+
 	public function check_price() {
 		if ( ! empty( $_POST['edu-valid-form'] ) && wp_verify_nonce( $_POST['edu-valid-form'], 'edu-booking-confirm' ) && ! empty( $_POST['act'] ) && 'checkPrice' === sanitize_text_field( $_POST['act'] ) ) { // Var input okay.
 			$single_person_booking = EDU()->is_checked( 'eduadmin-singlePersonBooking', false );
@@ -127,6 +175,8 @@ class EduAdmin_BookingHandler {
 				return;
 			}
 
+			self::remember_own_booking( $booking_info['BookingId'], 'booking' );
+
 			$event_booking = EDUAPI()->OData->Bookings->GetItem(
 				$booking_info['BookingId'],
 				null,
@@ -186,6 +236,8 @@ class EduAdmin_BookingHandler {
 				$this->handle_errors( $booking_info );
 				return;
 			}
+
+			self::remember_own_booking( $booking_info['ProgrammeBookingId'], 'programme' );
 
 			$event_booking = EDUAPI()->OData->ProgrammeBookings->GetItem(
 				$booking_info['ProgrammeBookingId'],

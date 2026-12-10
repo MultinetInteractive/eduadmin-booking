@@ -20,7 +20,8 @@ action.
 ### `eduadmin-booking-completed`
 
 This event fires when the booking is completed, and the "Thank you"-page is shown (requires the `edu-thankyou` query
-parameter to be present)
+parameter to be present). It only fires for a booking made through the plugin's booking form in the visitor's own
+session, and only once per booking: reloading the page, or opening it with another booking id, does not fire it.
 
 | Parameter name  | Description                                                                                                                                                                                |
 |:----------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
