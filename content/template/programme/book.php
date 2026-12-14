@@ -99,12 +99,6 @@ if ( ! EDU()->api_connection ) {
 				} else {
 					$billing_customer = new EduAdmin_Data_BillingInfo();
 				}
-				if ( isset( $contact->PersonId ) && 0 !== $contact->PersonId ) {
-					echo '<input type="hidden" name="edu-contactId" value="' . esc_attr( $contact->PersonId ) . '" />';
-				}
-				if ( isset( $customer->CustomerId ) && 0 !== $customer->CustomerId ) {
-					echo '<input type="hidden" name="edu-customerId" value="' . esc_attr( $customer->CustomerId ) . '" />';
-				}
 				?>
 				<br />
 				<div class="contactView">
@@ -637,7 +631,7 @@ if ( ! EDU()->api_connection ) {
 						title = title.replace('<?php echo esc_js( $original_title ); ?>', '<?php echo esc_js( $new_title ); ?>');
 						document.title = title;
 						eduBookingView.ProgrammeBooking = true;
-						eduBookingView.MaxParticipants = <?php echo esc_js( intval( $programme['ParticipantNumberLeft'] ) ); ?>;
+						eduBookingView.MaxParticipants = <?php echo esc_js( null !== $programme['ParticipantNumberLeft'] ? intval( $programme['ParticipantNumberLeft'] ) : -1 ); ?>;
 						eduBookingView.AddParticipant();
 						eduBookingView.CheckPrice(false);
 					})();

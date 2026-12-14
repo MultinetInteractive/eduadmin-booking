@@ -51,17 +51,19 @@ if ( ! EDU()->api_connection ) {
 				if ( ! empty( $GLOBALS['edubookinginfo'] ) ) {
 					$ebi = $GLOBALS['edubookinginfo'];
 				} else {
-					$booking_id           = intval( $_GET['booking_id'] );
-					$programme_booking_id = intval( $_GET['programme_booking_id'] );
+					$booking_id           = isset( $_GET['booking_id'] ) ? intval( $_GET['booking_id'] ) : 0;
+					$programme_booking_id = isset( $_GET['programme_booking_id'] ) ? intval( $_GET['programme_booking_id'] ) : 0;
+					$event_booking        = null;
 
-					if ( $booking_id > 0 ) {
+					// Only show bookings made in this session.
+					if ( EduAdmin_BookingHandler::is_own_booking( $booking_id, 'booking' ) ) {
 						$event_booking = EDUAPI()->OData->Bookings->GetItem(
 							$booking_id,
 							null,
 							'Customer($select=CustomerId;),ContactPerson($select=PersonId;),OrderRows',
 							false
 						);
-					} elseif ( $programme_booking_id > 0 ) {
+					} elseif ( EduAdmin_BookingHandler::is_own_booking( $programme_booking_id, 'programme' ) ) {
 						$event_booking = EDUAPI()->OData->ProgrammeBookings->GetItem(
 							$programme_booking_id,
 							null,
@@ -70,11 +72,11 @@ if ( ! EDU()->api_connection ) {
 						);
 					}
 
-					if ( $event_booking['@curl']['http_code'] === 404 ) {
-						// The booking does not exist any longer (probably removed)
+					if ( null === $event_booking || $event_booking['@curl']['http_code'] === 404 ) {
+						// Not this visitor's booking, or it does not exist any longer (probably removed)
 						include_once __DIR__ . '/views/booking-deleted.php';
 
-						return;
+						return ob_get_clean();
 					}
 
 					$_customer = EDUAPI()->OData->Customers->GetItem(

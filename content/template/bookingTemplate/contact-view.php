@@ -1,9 +1,6 @@
 <?php
 $block_edit_if_logged_in = EDU()->is_checked( 'eduadmin-blockEditIfLoggedIn', true );
 $__block                 = ( $block_edit_if_logged_in && ! empty( $contact->PersonId ) );
-if ( isset( $contact->PersonId ) && 0 !== $contact->PersonId ) {
-	echo '<input type="hidden" name="edu-contactId" value="' . esc_attr( $contact->PersonId ) . '" />';
-}
 ?>
 <div class="contactView">
 	<h2><?php echo esc_html_x( 'Contact information', 'frontend', 'eduadmin-booking' ); ?></h2>

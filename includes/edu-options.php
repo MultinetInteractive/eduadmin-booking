@@ -526,19 +526,21 @@ function eduadmin_custom_styles() {
 
 function eduadmin_print_javascript() {
 	$t = EDU()->start_timer( __METHOD__ );
-	if ( ! empty( $_GET['edu-thankyou'] ) && is_numeric( $_GET['edu-thankyou'] ) ) {
-		$booking_info = EDUAPI()->OData->Bookings->GetItem(
-			intval( $_GET['edu-thankyou'] ),
-			null,
-			'Customer,ContactPerson,Participants,OrderRows',
-			false
-		);
+	// Only the booking just made in this session is shown, and only once.
+	$booking_type = ( ! empty( $_GET['edu-thankyou'] ) && is_numeric( $_GET['edu-thankyou'] ) )
+		? EduAdmin_BookingHandler::get_pending_thankyou_type( intval( $_GET['edu-thankyou'] ) )
+		: null;
 
-		$event_info = null;
+	if ( null !== $booking_type ) {
+		$booking_id = intval( $_GET['edu-thankyou'] );
+		$print_js   = isset( EDU()->session['eduadmin-printJS'] );
 
-		if ( 404 === $booking_info['@curl']['http_code'] ) {
+		unset( EDU()->session['eduadmin-thankyou'] );
+		unset( EDU()->session['eduadmin-printJS'] );
+
+		if ( 'programme' === $booking_type ) {
 			$booking_info = EDUAPI()->OData->ProgrammeBookings->GetItem(
-				intval( $_GET['edu-thankyou'] ),
+				$booking_id,
 				null,
 				'Customer,ContactPerson,Participants,OrderRows',
 				false
@@ -548,19 +550,25 @@ function eduadmin_print_javascript() {
 				$booking_info['ProgrammeStartId']
 			);
 		} else {
+			$booking_info = EDUAPI()->OData->Bookings->GetItem(
+				$booking_id,
+				null,
+				'Customer,ContactPerson,Participants,OrderRows',
+				false
+			);
+
 			$event_info = EDUAPI()->OData->Events->GetItem(
 				$booking_info['EventId']
 			);
 		}
 
-		if ( ! empty( trim( EDU()->get_option( 'eduadmin-javascript', '' ) ) ) && isset( EDU()->session['eduadmin-printJS'] ) ) {
+		if ( $print_js && ! empty( trim( EDU()->get_option( 'eduadmin-javascript', '' ) ) ) ) {
 			$str    = "<script type=\"text/javascript\">\n";
 			$script = EDU()->get_option( 'eduadmin-javascript' );
 
 			$str .= eduadmin_rewrite_javascript( $script, $booking_info, $event_info );
 			$str .= "\n</script>";
 
-			unset( EDU()->session['eduadmin-printJS'] );
 			echo $str;
 		}
 		do_action( 'eduadmin-booking-completed', $booking_info );
