@@ -6,9 +6,6 @@ if ( ! empty( $customer->BillingInfo ) ) {
 	$billing_customer = new EduAdmin_Data_BillingInfo();
 }
 
-if ( isset( $customer->CustomerId ) && 0 !== $customer->CustomerId ) {
-	echo '<input type="hidden" name="edu-customerId" value="' . esc_attr( $customer->CustomerId ) . '" />';
-}
 ?>
 <div class="customerView">
 	<h2><?php echo esc_html_x( 'Customer information', 'frontend', 'eduadmin-booking' ); ?></h2>

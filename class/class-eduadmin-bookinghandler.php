@@ -278,8 +278,11 @@ class EduAdmin_BookingHandler {
 	private function get_programme_booking_data() {
 		$programme_booking_data                   = new stdClass();
 		$programme_booking_data->ProgrammeStartId = intval( $_POST['edu-programme-start'] ); // Var input okay.
-		$programme_booking_data->Customer         = $this->get_customer();
-		$programme_booking_data->ContactPerson    = $this->get_contact_person();
+		$customer                                 = $this->get_customer();
+		$contact                                  = $this->get_contact_person();
+		$this->set_logged_in_user_info( $customer, $contact );
+		$programme_booking_data->Customer         = $customer;
+		$programme_booking_data->ContactPerson    = $contact;
 		$programme_booking_data->Participants     = $this->get_participant_data();
 
 		if ( ! empty( $_POST['edu-paymentmethodid'] ) ) { // Var input okay.
@@ -527,10 +530,6 @@ class EduAdmin_BookingHandler {
 
 		$contact = new stdClass();
 
-		if ( ! empty( $_POST['edu-contactId'] ) ) { // Var input okay.
-			$contact->PersonId = intval( $_POST['edu-contactId'] ); // Var input okay.
-		}
-
 		if ( ! empty( $_POST['contactFirstName'] ) ) { // Var input okay.
 			$contact->FirstName = wp_unslash( sanitize_text_field( $_POST['contactFirstName'] ) ); // Var input okay.
 		}
@@ -638,20 +637,38 @@ class EduAdmin_BookingHandler {
 		return $booking_data;
 	}
 
-	private function set_logged_in_user_info( &$customer, &$contact ) {
-		if ( isset( EDU()->session['eduadmin-loginUser'] ) ) {
-			$user = EDU()->session['eduadmin-loginUser'];
-			if ( isset( $user->Contact ) && isset( $user->Contact->PersonId ) ) {
-				$contact->PersonId = $user->Contact->PersonId;
-			}
-			if ( isset( $user->Customer ) && isset( $user->Customer->CustomerId ) ) {
-				$customer->CustomerId      = $user->Customer->CustomerId;
-				$customer->CustomerGroupId = $user->Customer->CustomerGroupId;
-			}
+	/**
+	 * Returns the session user only if it was established through a password login.
+	 * Contact and customer ids must never be taken from the posted form.
+	 *
+	 * @return stdClass|null
+	 */
+	private function get_authenticated_user() {
+		if ( empty( EDU()->session['eduadmin-authenticated'] ) || empty( EDU()->session['eduadmin-loginUser'] ) ) {
+			return null;
 		}
 
-		if ( ! empty( $_POST['edu-customerId'] ) ) { // Var input okay.
-			$customer->CustomerId = intval( $_POST['edu-customerId'] ); // Var input okay.
+		$user = EDU()->session['eduadmin-loginUser'];
+		if ( empty( $user->Contact ) || empty( $user->Contact->PersonId ) ) {
+			return null;
+		}
+
+		return $user;
+	}
+
+	private function set_logged_in_user_info( &$customer, &$contact ) {
+		$user = $this->get_authenticated_user();
+		if ( null === $user ) {
+			return;
+		}
+
+		$contact->PersonId = $user->Contact->PersonId;
+
+		if ( isset( $user->Customer ) && ! empty( $user->Customer->CustomerId ) ) {
+			$customer->CustomerId = $user->Customer->CustomerId;
+			if ( ! empty( $user->Customer->CustomerGroupId ) ) {
+				$customer->CustomerGroupId = $user->Customer->CustomerGroupId;
+			}
 		}
 	}
 
@@ -822,9 +839,15 @@ class EduAdmin_BookingHandler {
 
 		EDU()->session['eduadmin-printJS'] = true;
 
-		$user = EDU()->login_handler->get_login_user( $booking['ContactPersonId'], $booking['CustomerId'] );
+		if ( null !== $this->get_authenticated_user() ) {
+			// The booking was made with the logged-in user's own ids, refresh their session data.
+			$user = EDU()->login_handler->get_login_user( $booking['ContactPersonId'], $booking['CustomerId'] );
 
-		EDU()->session['eduadmin-loginUser'] = $user;
+			EDU()->session['eduadmin-loginUser'] = $user;
+		} else {
+			// Never load the booked contact/customer into an anonymous session.
+			unset( EDU()->session['eduadmin-loginUser'] );
+		}
 
 		$booking_info = array(
 			'BookingId'       => $booking['BookingId'],
