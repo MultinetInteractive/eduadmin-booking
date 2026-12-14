@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [6.1.1](https://github.com/MultinetInteractive/EduAdmin-WordPress/compare/v6.1.0...v6.1.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* Add the missing booking-deleted view on the booking page ([bed7fe2](https://github.com/MultinetInteractive/EduAdmin-WordPress/commit/bed7fe26f820f18bcb8ef516d03407c05856afae))
+* Allow participants on programmes without a participant limit ([78bcc07](https://github.com/MultinetInteractive/EduAdmin-WordPress/commit/78bcc0778a56d490a50e2634c98f60679f4a5045))
+
+
+### Security
+
+* Only show booking information to the visitor who made the booking ([b213e19](https://github.com/MultinetInteractive/EduAdmin-WordPress/commit/b213e19a28a26d49f2948dc82bc138b03d45a32c))
+* Use session for bookings ([58d7493](https://github.com/MultinetInteractive/EduAdmin-WordPress/commit/58d7493be2ce55ff3ce1f99e999379cc8e34dfb2))
+
 ## [6.1.0](https://github.com/MultinetInteractive/EduAdmin-WordPress/compare/v6.0.0...v6.1.0) (2026-11-26)
 
 
