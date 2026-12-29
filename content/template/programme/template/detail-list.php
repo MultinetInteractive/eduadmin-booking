@@ -76,9 +76,10 @@ foreach ( $grouped_programmes as $group => $grouped_programme ) {
 		}
 
 		$spots_left = intval( $programme_start['ParticipantNumberLeft'] );
+		$max_spots  = intval( $programme_start['MaxParticipantNumber'] );
 
 		echo '</td>';
-		echo '<td>' . "<span class=\"spotsLeftInfo\">" . get_spots_left( $spots_left, intval( $programme_start['MaxParticipantNumber'] ), $spot_left_option, $spot_settings, $always_few_spots ) . "</span>\n" . '</td>';
+		echo '<td>' . "<span class=\"spotsLeftInfo\">" . get_spots_left( $spots_left, $max_spots, $spot_left_option, $spot_settings, $always_few_spots ) . "</span>\n" . '</td>';
 		echo '<td>';
 
 		$priceNames = array();
@@ -93,7 +94,13 @@ foreach ( $grouped_programmes as $group => $grouped_programme ) {
 
 		echo '</td>';
 
-		if ( $use_eduadmin_form ) {
+		if ( 0 !== $max_spots && $spots_left <= 0 ) {
+			?>
+			<td>
+				<i class="fullBooked"><?php echo esc_html_x( 'Full', 'frontend', 'eduadmin-booking' ); ?></i>
+			</td>
+			<?php
+		} elseif ( $use_eduadmin_form ) {
 			?>
 			<td>
 				<a class="cta-btn submit-programme" href="javascript://"
